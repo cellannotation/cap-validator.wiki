@@ -25,7 +25,7 @@ Validates the input AnnData file. This method:
 
 ### Examples
 
-```console
+```bash
 >>> from cap_upload_validator import UploadValidator
 >>> uv = UploadValidator("multiple_error.h5ad")
 >>> uv.validate()
@@ -54,4 +54,67 @@ AnnDataNonStandardVarError:
             support@celltype.info and we will work to accommodate your request.
 
 >>>
+>>>
+>>> uv = UploadValidator("plateletOutput.h5ad")
+>>> uv.validate()
+Validation passed!
+```
+
+## Errors module
+
+This module defines a hierarchy of custom exceptions that are raised during the validation process. Key exceptions include:
+
+- `BadAnnDataFile`: Raised when the provided file does not have the correct .h5ad extension.
+- `AnnDataFileMissingCountMatrix`: Raised if the count matrix is missing or invalid.
+- `AnnDataMissingEmbeddings`: Raised if valid embeddings (e.g., X_tsne, X_pca) are not found in the file.
+- `AnnDataMisingObsColumns`: Raised when one or more required general metadata `adata.obs` columns are missing.
+- `AnnDataNonStandardVarError`: Raised when `var.index` is not a list of proper gene ENSEMBL ids. 
+
+The `CapMultiException` class is used to collect and raise multiple exceptions at once, providing a consolidated report of all validation errors encountered.
+
+## gene_mapping Module
+
+### EnsemblOrganism Enum
+
+Defines supported organisms:
+
+- **HUMAN**: "Homo sapiens"
+- **MOUSE**: "Mus musculus"
+- **MULTI_SPECIES**: "Multi species"
+
+`MULTI_SPECIES` is an abstract organism that we use if more than one organism is found. User should never prepopulate the data with this value.
+
+## GeneMap
+
+The `GeneMap` class returns the gene map `pandas.DataFrame` for a given organism if it is supported on CAP. CAP requires that all ENSEMBL ids places in `adata.var.index` be from those mapping files. 
+
+```python
+class GeneMap() -> None
+```
+
+### Methods
+
+- `data_frame(organisms: str | None = None, index_col: int | None = None) -> pd.DataFrame`
+
+**Parameters**
+  - `organism`: string | None - the valid organism name, must match with one of [EnsemblOrganism](#ensemblorganism-enum) values. If None (default) both Homo Sapiens and Mus Musculus maps will be returned concatenated. 
+  - `index_col`: int | None - the index column passed to `pandas.read_csv`. If None (default), the ENSEMBL ids column will be read as a dedicated column, set 0 to put it in the DataFrame index.
+
+**Returns**
+ - Gene Map: pandas.DataFrame - the DataFrame with columns:
+    - `ENSEMBL_gene` - ENSEMBL ids. Could be placed to index based on `index_col` value
+    - `HGNC_symbol` - Corresponding gene symbol. 
+    - `HGNC_symbol_unique` - Gene symbol from `HGNC_symbol` concatenated with integer part of ENSEMBL id. Used for gene mapping when a few genes in the dataset have the same HGNC_symbol. 
+
+### Examples
+
+```bash
+>>> from cap_upload_validator.gene_mapping import GeneMap, EnsemblOrganism
+>>> GeneMap.data_frame(EnsemblOrganism.HUMAN.value).head()
+      ENSEMBL_gene  HGNC_symbol  a     b  HGNC_symbol_unique
+0  ENSG00000290825      DDX11L2  1  1657      DDX11L2-290825
+1  ENSG00000223972      DDX11L1  6   632      DDX11L1-223972
+2  ENSG00000227232       WASH7P  5  1351       WASH7P-227232
+3  ENSG00000278267    MIR6859-1  1    68    MIR6859-1-278267
+4  ENSG00000243485  MIR1302-2HG  5  1021  MIR1302-2HG-243485
 ```
