@@ -33,7 +33,7 @@ Traceback (most recent call last):
   File "<python-input-2>", line 1, in <module>
     uv.validate()
     ~~~~~~~~~~~^^
-  File "/home/rm/.pyenv/versions/scTab/lib/python3.13/site-packages/cap_upload_validator/upload_validator.py", line 59, in validate
+  File "/home/rm/.pyenv/versions/test/lib/python3.13/site-packages/cap_upload_validator/upload_validator.py", line 59, in validate
     raise self.multi_exception
 cap_upload_validator.errors.CapMultiException: CapMultiException:
 AnnDataFileMissingCountMatrix: DataFile Incorrect format: raw data matrix is missing in .raw.X or .X.
