@@ -1,0 +1,55 @@
+This page consists of all possible validation errors and its possible debugging directions:
+
+## BadAnnDataFile
+Raised when the provided file does not have the correct .h5ad extension.
+
+## AnnDataFileMissingCountMatrix
+
+Raised when the count matrix is not found in the AnnData file.
+
+The raw matrix is valid if:
+
+- It consists of non-negative integer values only (float data types are supported).
+- It is placed in `anndata.raw.X` if a `raw` layer exists.
+- It is placed in `anndata.X` if no `raw` layer exists.
+- It is stored in dense (`numpy.ndarray`) or sparse CSR (`scipy.sparse.csr_matrix`) format.
+
+## AnnDataMissingEmbeddings
+
+Raised if valid embeddings are not found in the file. 
+
+The embedding is valid if:
+
+- It is places in `anndata.obsm` section
+- It is stored in dense (numpy.ndarray) form
+- Its shape is `[n-cells x 2]`
+- Its name starts with `X_` (examples: `X_umap`, `X_tsne_1`, `X_pca 2`)
+
+## AnnDataMisingObsColumns
+
+Raised when one or more required general metadata columns are missing. Each AnnData file must contain the following columns in the anndata.obs section:
+
+- organism
+- assay
+- disease
+- tissue
+
+All columns must contain valid string values. Supported values for the organism column are Homo sapiens and Mus musculus, but no error will be raised for other values. See the [AnnDataNonStandardVarError](#anndatanonstandardvarerror) section for details.
+
+## AnnDataNonStandardVarError:
+
+Raised when var.index is not a list of proper gene ENSEMBL IDs. This error will only be raised for datasets with supported organisms. In the case of multiple organisms in the dataset, Homo sapiens ortholog gene IDs are required. For an unsupported organism, it is recommended to store gene symbols in the anndata.var["gene_names"] column.
+
+The full list of supported genes can be accessed via the [Gene Mapping module](https://github.com/cellannotation/cap-validator/wiki/API-Documentation#gene_mapping-module).
+
+If you have placed the ENSEMBL IDs in anndata.var.index but are still facing this issue, some genes might be missing in CAP mapping. To check for missing genes, use the following example:
+
+```python
+from cap_upload_validator.gene_mapping import GeneMap, EnsemblOrganism
+
+cap_genes = GeneMap.data_frame(EnsemblOrganism.HUMAN.value, index_col=0)
+missing_genes = adata.var.loc[~adata.var.index.isin(cap_genes.index)]
+print(missing_genes)
+```
+
+If you need to add additional gene ENSEMBL IDs for already supported organisms or request support for a new organism, please contact us via [GitHub Issues](https://github.com/cellannotation/cap-validator/issues) or email us at support@celltype.info
