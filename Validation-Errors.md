@@ -34,7 +34,7 @@ Raised when one or more required general metadata columns are missing. Each AnnD
 - disease
 - tissue
 
-All columns must contain valid string values. Supported values for the organism column are Homo sapiens and Mus musculus, but no error will be raised for other values. See the [AnnDataNonStandardVarError](#anndatanonstandardvarerror) section for details.
+All columns must contain valid string values. Supported values for the organism column are `Homo sapiens` and `Mus musculus`, but no error will be raised for other values. See the [AnnDataNonStandardVarError](#anndatanonstandardvarerror) section for details.
 
 ## AnnDataNonStandardVarError:
 
