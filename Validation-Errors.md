@@ -20,7 +20,7 @@ Raised if valid embeddings are not found in the file.
 
 The embedding is valid if:
 
-- It is places in `anndata.obsm` section
+- It is placed in the `anndata.obsm` section
 - It is stored in dense (numpy.ndarray) form
 - Its shape is `[n-cells x 2]`
 - Its name starts with `X_` (examples: `X_umap`, `X_tsne_1`, `X_pca 2`)
