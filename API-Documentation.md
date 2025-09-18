@@ -82,11 +82,11 @@ Defines supported organisms:
 - **MOUSE**: "Mus musculus"
 - **MULTI_SPECIES**: "Multi species"
 
-`MULTI_SPECIES` is an abstract organism that we use if more than one organism is found. User should never prepopulate the data with this value.
+`MULTI_SPECIES` is an abstract organism that we use if more than one organism is found. Users should never prepopulate the data with this value.
 
 ## GeneMap
 
-The `GeneMap` class returns the gene map `pandas.DataFrame` for a given organism if it is supported on CAP. CAP requires that all ENSEMBL ids places in `adata.var.index` be from those mapping files. 
+The `GeneMap` class returns the gene map `pandas.DataFrame` for a given organism if it is supported on CAP. CAP requires that all ENSEMBL ids placed in `adata.var.index` be from those mapping files. 
 
 ```python
 class GeneMap() -> None
