@@ -74,17 +74,72 @@ The `CapMultiException` class is used to collect and raise multiple exceptions a
 
 ## gene_mapping Module
 
-### EnsemblOrganism Enum
+### Organism classes
 
-Defines supported organisms:
+#### `Organism`
 
-- **HUMAN**: "Homo sapiens"
-- **MOUSE**: "Mus musculus"
-- **MULTI_SPECIES**: "Multi species"
+Basic class to represent abstract organism. Should not be used directly by user.
 
-`MULTI_SPECIES` is an abstract organism that we use if more than one organism is found. Users should never prepopulate the data with this value.
+```python
+@dataclass(frozen=True)
+class Organism:
+    name: str
+    ontology_id: Union[str, None]
+    gene_prefix: Union[str, None]
+    gene_map_path: Union[str, None]
+```
 
-## GeneMap
+#### `HomoSapiens`
+
+Class to represent Homo Sapiens.
+
+```python
+@dataclass(frozen=True)
+class HomoSapiens(Organism):
+    name = "Homo sapiens"
+    ontology_id = "NCBITaxon:9606"
+    gene_prefix = "ENSG"
+    gene_map_path = HUMAN_GENE_MAP_PATH
+```
+
+#### `MusMusculus`
+
+Class to represent Mus Musculus.
+
+
+```python
+@dataclass(frozen=True)
+class MusMusculus(Organism):
+    name = "Mus musculus"
+    ontology_id = "NCBITaxon:10090"
+    gene_prefix = "ENSMUSG"
+    gene_map_path = MOUSE_GENE_MAP_PATH
+```
+
+#### `MultiSpecies` 
+Class to represent a multiple datasets. Accoring CAP validation rules, the multi-species datasets will be validated with the same gene map as Homo Sapiens datasets.
+
+```python
+@dataclass(frozen=True)
+class MultiSpecies(HomoSapiens):
+    name = "Multi species"
+    ontology_id = None
+```
+
+#### `UnsupportedOrganism` 
+
+Class to represent unsupported organism - no gene validation will be applied.
+
+```python
+@dataclass(frozen=True)
+class UnsupportedOrganism(Organism):
+    name = "Unsupported"
+    ontology_id = None
+    gene_prefix = None
+    gene_map_path = None
+```
+
+### GeneMap
 
 The `GeneMap` class returns the gene map `pandas.DataFrame` for a given organism if it is supported on CAP. CAP requires that all ENSEMBL ids placed in `adata.var.index` be from those mapping files. 
 
@@ -94,10 +149,10 @@ class GeneMap() -> None
 
 ### Methods
 
-- `data_frame(organisms: str | None = None, index_col: int | None = None) -> pd.DataFrame`
+- `data_frame(organisms: str | Organism = None, index_col: int | None = None) -> pd.DataFrame`
 
 **Parameters**
-  - `organism`: string | None - the valid organism name, must match with one of [EnsemblOrganism](#ensemblorganism-enum) values. If None (default) both Homo Sapiens and Mus Musculus maps will be returned concatenated. 
+  - `organism`: string | Organism - the valid organism class or string name, must match with one of [Organism Classes](#Organism-classes) values. If None (default) both Homo Sapiens and Mus Musculus maps will be returned concatenated. 
   - `index_col`: int | None - the index column passed to `pandas.read_csv`. If None (default), the ENSEMBL ids column will be read as a dedicated column, set 0 to put it in the DataFrame index.
 
 **Returns**
@@ -109,8 +164,8 @@ class GeneMap() -> None
 ### Examples
 
 ```bash
->>> from cap_upload_validator.gene_mapping import GeneMap, EnsemblOrganism
->>> GeneMap.data_frame(EnsemblOrganism.HUMAN.value).head()
+>>> from cap_upload_validator.gene_mapping import GeneMap, HomoSapiens
+>>> GeneMap.data_frame(HomoSapiens).head()
       ENSEMBL_gene  HGNC_symbol  a     b  HGNC_symbol_unique
 0  ENSG00000290825      DDX11L2  1  1657      DDX11L2-290825
 1  ENSG00000223972      DDX11L1  6   632      DDX11L1-223972
