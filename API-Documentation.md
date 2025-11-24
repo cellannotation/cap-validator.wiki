@@ -16,6 +16,8 @@ class UploadValidator(adata_path: str) -> None
 
 ### Methods
 
+#### `validate`
+
 - `validate(report_success: bool = True) -> None`
 Validates the input AnnData file. This method:
   - Checks if the file has a proper `.h5ad` extension.
@@ -23,7 +25,7 @@ Validates the input AnnData file. This method:
   - Raises a `CapMultiException` if any validation errors are encountered.
   - Print success message if `report_success=True`; otherwise, silently finish validation if no errors are found.
 
-### Examples
+Examples
 
 ```bash
 >>> from cap_upload_validator import UploadValidator
@@ -58,6 +60,22 @@ AnnDataNonStandardVarError:
 >>> uv = UploadValidator("plateletOutput.h5ad")
 >>> uv.validate()
 Validation passed!
+```
+
+#### `find_missing_genes`
+
+`find_missing_genes() -> Optional[pd.DataFrame]`
+  - Finds missing genes from the gene map for the validated AnnData var section.
+
+_Added in v1.5.0_
+
+### Examples
+
+```python
+from cap_upload_validator import UploadValidator
+
+df = UploadValidator("anndata_file.h5ad").find_missing_genes()
+print(df)
 ```
 
 ## Errors module
