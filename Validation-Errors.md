@@ -53,3 +53,9 @@ print(missing_genes)
 ```
 
 If you need to add additional gene ENSEMBL IDs for already supported organisms or request support for a new organism, please contact us via [GitHub Issues](https://github.com/cellannotation/cap-validator/issues) or email us at support@celltype.info
+
+## CSCMatrixInX
+
+Raised when the gene expression matrix is stored in **CSC (Compressed Sparse Column)** format. This error occurs if `anndata.X` and/or `anndata.raw.X` is detected as a CSC matrix.
+
+Only **dense (`numpy.ndarray`)** and **CSR sparse (`scipy.sparse.csr_matrix`)** formats are supported for gene expression matrices. CSC matrices are not supported and must be converted to CSR (e.g., using `.tocsr()`) before saving the AnnData file and re-running validation.
