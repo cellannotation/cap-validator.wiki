@@ -30,6 +30,12 @@ The embedding is valid if:
 - Its shape is `[n-cells x 2]`
 - Its name starts with `X_` (examples: `X_umap`, `X_tsne_1`, `X_pca 2`)
 
+## AnnDataMissingObs
+
+Raised when the `.obs` metadata table is missing.
+
+The `.obs` section is required and must contain cell-level metadata.
+
 ## AnnDataMisingObsColumns
 
 Raised when one or more required general metadata columns are missing. Each AnnData file must contain the following columns in the anndata.obs section:
