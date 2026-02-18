@@ -41,6 +41,17 @@ Raised when one or more required general metadata columns are missing. Each AnnD
 
 All columns must contain valid string values. Supported values for the organism column are `Homo sapiens` and `Mus musculus`, but no error will be raised for other values. See the [AnnDataNonStandardVarError](#anndatanonstandardvarerror) section for details.
 
+## AnnDataEmptyOrNoneInGeneralMetadata
+
+Raised when required general metadata columns exist, but contain missing or invalid values.
+
+All required `.obs` metadata fields must be filled with valid values.
+
+This error occurs when:
+
+- One or more required columns contain `None` / `NaN` values
+- One or more required columns contain empty string values
+
 ## AnnDataNonStandardVarError:
 
 Raised when var.index is not a list of proper gene ENSEMBL IDs. This error will only be raised for datasets with supported organisms. In the case of multiple organisms in the dataset, Homo sapiens ortholog gene IDs are required. For an unsupported organism, it is recommended to store gene symbols in the anndata.var["gene_names"] column.
