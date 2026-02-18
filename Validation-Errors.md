@@ -47,11 +47,6 @@ Raised when required general metadata columns exist, but contain missing or inva
 
 All required `.obs` metadata fields must be filled with valid values.
 
-This error occurs when:
-
-- One or more required columns contain `None` / `NaN` values
-- One or more required columns contain empty string values
-
 ## AnnDataNonStandardVarError:
 
 Raised when var.index is not a list of proper gene ENSEMBL IDs. This error will only be raised for datasets with supported organisms. In the case of multiple organisms in the dataset, Homo sapiens ortholog gene IDs are required. For an unsupported organism, it is recommended to store gene symbols in the anndata.var["gene_names"] column.
@@ -69,6 +64,41 @@ print(missing_genes)
 ```
 
 If you need to add additional gene ENSEMBL IDs for already supported organisms or request support for a new organism, please contact us via [GitHub Issues](https://github.com/cellannotation/cap-validator/issues) or email us at support@celltype.info
+
+## AnnDataMissingVarIndex
+
+Raised when the `.var.index` is missing or empty.
+
+The `var.index` is expected to contain gene identifiers (typically ENSEMBL IDs) for all features in the dataset.
+
+## AnnDataNumericVarIndex
+
+Raised when the `.var.index` contains numeric values instead of gene identifiers.
+
+Gene identifiers must be string-based ENSEMBL IDs, not integers or numeric placeholders.
+
+## AnnDataVarNotSubsetOfRawVar
+
+Raised when `var.index` is not a subset of `raw.var.index`.
+
+When a raw layer exists, the processed gene list (`adata.var.index`) must remain consistent with the raw gene list.
+
+## AnnDataGeneIndexIsNotUnique
+
+Raised when `var.index` contains duplicate gene identifiers.
+
+Gene identifiers must be unique across all features.
+
+## AnnDataUnsupportedGenes
+
+Raised when the file does not contain valid ENSEMBL gene identifiers in `var.index`.
+
+We currently support only the following organisms:
+
+- Homo sapiens
+- Mus musculus
+
+In the case of multiple species in the dataset, orthologous Homo sapiens gene IDs are required.
 
 ## CSCMatrixInX
 
