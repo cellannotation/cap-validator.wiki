@@ -3,16 +3,21 @@ This page consists of all possible validation errors and its possible debugging 
 ## BadAnnDataFile
 Raised when the provided file does not have the correct .h5ad extension.
 
-## AnnDataFileMissingCountMatrix
+## AnnDataMissingCountMatrix
 
 Raised when the count matrix is not found in the AnnData file.
+
+The raw matrix is expected to be stored as follows:
+
+- It is placed in `anndata.raw.X` if a `raw` layer exists.
+- It is placed in `anndata.X` if no `raw` layer exists.
+- It is stored in dense (`numpy.ndarray`) or sparse CSR (`scipy.sparse.csr_matrix`) format.
+
+## AnnDataInvalidCountMatrix
 
 The raw matrix is valid if:
 
 - It consists of non-negative integer values only (float data types are supported).
-- It is placed in `anndata.raw.X` if a `raw` layer exists.
-- It is placed in `anndata.X` if no `raw` layer exists.
-- It is stored in dense (`numpy.ndarray`) or sparse CSR (`scipy.sparse.csr_matrix`) format.
 
 ## AnnDataMissingEmbeddings
 
